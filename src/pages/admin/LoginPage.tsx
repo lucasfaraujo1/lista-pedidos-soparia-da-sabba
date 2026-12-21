@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Loader2, Lock, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Loader2, ShieldCheck } from 'lucide-react';
 import { DemoBanner } from '@/components/ui/DemoBanner';
 import { useAuth } from '@/auth/AuthProvider';
 import { DEMO_ADMIN_EMAIL, DEMO_ADMIN_PASS } from '@/auth/authService';
@@ -42,9 +42,11 @@ export function LoginPage() {
       <div className="mx-auto flex min-h-[90vh] max-w-md flex-col justify-center px-4 py-10">
         <div className="rounded-3xl border border-stone-200 bg-white p-7 shadow-sm">
           <div className="mb-6 text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-700 text-white">
-              <Lock className="h-6 w-6" />
-            </div>
+            <img
+              src="/logo.png"
+              alt={APP_NAME}
+              className="mx-auto mb-3 h-16 w-16 object-contain"
+            />
             <h1 className="text-xl font-bold text-stone-900">
               Painel Administrativo
             </h1>

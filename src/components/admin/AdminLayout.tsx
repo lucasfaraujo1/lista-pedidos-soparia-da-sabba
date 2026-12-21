@@ -6,7 +6,6 @@ import {
   LogOut,
   Package,
   ShoppingCart,
-  Store,
   ExternalLink,
 } from 'lucide-react';
 import { DemoBanner } from '@/components/ui/DemoBanner';
@@ -37,9 +36,11 @@ export function AdminLayout() {
       <header className="sticky top-0 z-30 border-b border-stone-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-700 text-white">
-              <Store className="h-5 w-5" />
-            </div>
+            <img
+              src="/logo.png"
+              alt={APP_NAME}
+              className="h-10 w-10 shrink-0 object-contain"
+            />
             <div>
               <p className="text-sm leading-tight font-bold text-stone-900">
                 {APP_NAME}

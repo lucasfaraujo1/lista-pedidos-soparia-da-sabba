@@ -12,7 +12,6 @@ import {
   Plus,
   Search,
   Send,
-  ShoppingBasket,
   Sparkles,
   Tag,
   Trash2,
@@ -417,11 +416,13 @@ export function RequestPage() {
       <DemoBanner />
 
       <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-lg items-center justify-between px-4 py-3.5">
+        <div className="mx-auto flex max-w-lg items-center justify-between px-4 py-2.5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-700 text-white">
-              <ShoppingBasket className="h-5 w-5" />
-            </div>
+            <img
+              src="/logo.png"
+              alt={APP_NAME}
+              className="h-11 w-11 shrink-0 object-contain"
+            />
             <div>
               <h1 className="text-base leading-tight font-bold text-stone-900">
                 {APP_NAME}
