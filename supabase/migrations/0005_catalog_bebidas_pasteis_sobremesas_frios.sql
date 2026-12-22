@@ -44,9 +44,52 @@ JOIN public.categorias c ON (
 )
 ON CONFLICT DO NOTHING;
 
--- 4. Remover os itens fictícios iniciais do seed (histórico em solicitacao_itens
---    é preservado automaticamente pois produto_id usa ON DELETE SET NULL)
-DELETE FROM public.produtos
+-- 4. Remover os itens fictícios iniciais do seed que não têm histórico.
+--    Os que já apareceram em solicitações antigas (ex.: teste com Molho de tomate)
+--    são apenas desativados (ativo = false) para não violar a constraint
+--    chk_item_temporario_consistente e preservar o histórico intacto.
+WITH ficticios AS (
+  SELECT id
+  FROM public.produtos
+  WHERE (nome_normalizado, apresentacao_normalizada) IN (
+    (public.normalizar_texto('Tomate'), ''),
+    (public.normalizar_texto('Cebola'), ''),
+    (public.normalizar_texto('Batata inglesa'), ''),
+    (public.normalizar_texto('Alface americana'), ''),
+    (public.normalizar_texto('Cheiro-verde'), ''),
+    (public.normalizar_texto('Carne bovina'), public.normalizar_texto('Acém')),
+    (public.normalizar_texto('Peito de frango'), ''),
+    (public.normalizar_texto('Pão de hambúrguer'), public.normalizar_texto('Brioche')),
+    (public.normalizar_texto('Queijo mussarela'), public.normalizar_texto('Fatiado 1kg')),
+    (public.normalizar_texto('Queijo cheddar'), public.normalizar_texto('Fatiado 1kg')),
+    (public.normalizar_texto('Presunto'), public.normalizar_texto('Fatiado 1kg')),
+    (public.normalizar_texto('Carne de hambúrguer'), public.normalizar_texto('Blend 150g')),
+    (public.normalizar_texto('Bacon fatiado'), public.normalizar_texto('Pacote 1kg')),
+    (public.normalizar_texto('Maionese'), public.normalizar_texto('Balde 3kg')),
+    (public.normalizar_texto('Arroz branco'), public.normalizar_texto('Pacote 5kg')),
+    (public.normalizar_texto('Feijão carioca'), public.normalizar_texto('Pacote 1kg')),
+    (public.normalizar_texto('Óleo de soja'), public.normalizar_texto('Garrafa 900ml')),
+    (public.normalizar_texto('Molho de tomate'), public.normalizar_texto('Lata 340g')),
+    (public.normalizar_texto('Molho de tomate'), public.normalizar_texto('Sachê 2kg')),
+    (public.normalizar_texto('Sal refinado'), public.normalizar_texto('Pacote 1kg')),
+    (public.normalizar_texto('Papel toalha'), public.normalizar_texto('Fardo c/ 12')),
+    (public.normalizar_texto('Guardanapo de papel'), public.normalizar_texto('Caixa c/ 30 pct')),
+    (public.normalizar_texto('Copo descartável 300ml'), public.normalizar_texto('Pacote c/ 100')),
+    (public.normalizar_texto('Detergente neutro'), public.normalizar_texto('Frasco 500ml')),
+    (public.normalizar_texto('Saco de lixo 100L'), public.normalizar_texto('Pacote c/ 25'))
+  )
+)
+DELETE FROM public.produtos p
+USING ficticios f
+WHERE p.id = f.id
+  AND NOT EXISTS (
+    SELECT 1
+    FROM public.solicitacao_itens si
+    WHERE si.produto_id = p.id
+  );
+
+UPDATE public.produtos
+SET ativo = false
 WHERE (nome_normalizado, apresentacao_normalizada) IN (
   (public.normalizar_texto('Tomate'), ''),
   (public.normalizar_texto('Cebola'), ''),
