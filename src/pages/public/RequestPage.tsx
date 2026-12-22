@@ -38,6 +38,64 @@ import type { CatalogSnapshot, DraftItem } from '@/types/domain';
 
 type Step = 'responsavel' | 'categoria' | 'itens';
 
+function formatQuantityRaw(value: number): string {
+  return String(Math.round(value * 1000) / 1000).replace('.', ',');
+}
+
+function QuantityInput({
+  value,
+  onChange,
+  className,
+}: {
+  value: number;
+  onChange: (value: number) => void;
+  className?: string;
+}) {
+  const [raw, setRaw] = useState<string>(() => formatQuantityRaw(value));
+
+  useEffect(() => {
+    // Só roda quando `value` muda externamente (ex.: botões + / −),
+    // então nunca sobrescreve o campo vazio enquanto o usuário apaga com backspace.
+    if (parsePositiveQuantity(raw) !== value) {
+      setRaw(formatQuantityRaw(value));
+    }
+  }, [value]);
+
+  return (
+    <input
+      type="text"
+      inputMode="decimal"
+      value={raw}
+      onChange={(e) => {
+        const next = e.target.value;
+        // Permite apagar tudo com backspace e digitar dígitos com até 1 vírgula ou ponto
+        if (!/^[0-9]*([.,][0-9]*)?$/.test(next)) return;
+        setRaw(next);
+        const parsed = parsePositiveQuantity(next);
+        if (parsed !== null) {
+          onChange(parsed);
+        }
+      }}
+      onBlur={() => {
+        const parsed = parsePositiveQuantity(raw);
+        if (parsed === null) {
+          setRaw(formatQuantityRaw(value));
+        } else {
+          setRaw(formatQuantityRaw(parsed));
+          if (parsed !== value) {
+            onChange(parsed);
+          }
+        }
+      }}
+      aria-label="Quantidade"
+      className={
+        className ??
+        'w-14 bg-transparent text-center text-base font-bold text-stone-900 focus:outline-none'
+      }
+    />
+  );
+}
+
 export function RequestPage() {
   const navigate = useNavigate();
   const {
@@ -703,22 +761,13 @@ export function RequestPage() {
                                 >
                                   <Minus className="h-4 w-4" />
                                 </button>
-                                <input
-                                  type="text"
-                                  inputMode="decimal"
-                                  value={String(selected.quantidade).replace('.', ',')}
-                                  onChange={(e) => {
-                                    const parsed = parsePositiveQuantity(
-                                      e.target.value
-                                    );
-                                    if (parsed !== null) {
-                                      updateItem(selected.localId, {
-                                        quantidade: parsed,
-                                      });
-                                    }
-                                  }}
-                                  aria-label="Quantidade"
-                                  className="w-14 bg-transparent text-center text-base font-bold text-stone-900 focus:outline-none"
+                                <QuantityInput
+                                  value={selected.quantidade}
+                                  onChange={(quantidade) =>
+                                    updateItem(selected.localId, {
+                                      quantidade,
+                                    })
+                                  }
                                 />
                                 <button
                                   type="button"
@@ -819,9 +868,13 @@ export function RequestPage() {
                             >
                               <Minus className="h-3.5 w-3.5" />
                             </button>
-                            <span className="min-w-10 text-center text-sm font-bold">
-                              {formatQuantity(item.quantidade)}
-                            </span>
+                            <QuantityInput
+                              value={item.quantidade}
+                              onChange={(quantidade) =>
+                                updateItem(item.localId, { quantidade })
+                              }
+                              className="w-12 bg-transparent text-center text-sm font-bold text-stone-900 focus:outline-none"
+                            />
                             <button
                               type="button"
                               onClick={() =>
