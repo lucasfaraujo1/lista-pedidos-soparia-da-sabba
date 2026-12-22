@@ -395,8 +395,7 @@ export function ConsolidationPage() {
 
                           <div className="flex shrink-0 items-center gap-2">
                             <span className="rounded-lg bg-brand-50 px-2.5 py-1 text-sm font-bold text-brand-800">
-                              {formatQuantity(item.quantidadeTotal)}{' '}
-                              {item.unidadeSigla}
+                              Qtd: {formatQuantity(item.quantidadeTotal)}
                             </span>
                             {expanded ? (
                               <ChevronUp className="h-4 w-4 text-stone-400" />
@@ -430,8 +429,7 @@ export function ConsolidationPage() {
                                     )}
                                   </div>
                                   <span className="font-bold text-stone-900">
-                                    {formatQuantity(orig.quantidade)}{' '}
-                                    {orig.unidadeSigla}
+                                    Qtd: {formatQuantity(orig.quantidade)}
                                   </span>
                                 </li>
                               ))}

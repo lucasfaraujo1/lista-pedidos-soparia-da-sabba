@@ -359,9 +359,9 @@ describe('formatShoppingListForWhatsApp', () => {
     const text = formatShoppingListForWhatsApp(res);
     expect(text).toContain('🛒 LISTA DE COMPRAS');
     expect(text).toContain('HORTIFRUTI');
-    expect(text).toContain('- Tomate: 15 kg');
+    expect(text).toContain('- Tomate: 15');
     expect(text).toContain('ESTIVAS');
-    expect(text).toContain('- Arroz: 2,5 kg');
+    expect(text).toContain('- Arroz: 2,5');
   });
 });
 

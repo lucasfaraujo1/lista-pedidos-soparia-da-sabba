@@ -429,7 +429,7 @@ export function AnalyticsPage() {
                             {p.ocorrencias}x
                           </td>
                           <td className="px-4 py-2.5 text-right font-bold text-brand-800">
-                            {formatQuantity(p.quantidadeTotal)} {p.unidadeSigla}
+                            {formatQuantity(p.quantidadeTotal)}
                           </td>
                         </tr>
                       ))}
@@ -603,7 +603,7 @@ export function AnalyticsPage() {
                         {p.ocorrencias}x
                       </td>
                       <td className="px-4 py-2.5 text-right font-bold text-brand-800">
-                        {formatQuantity(p.quantidadeTotal)} {p.unidadeSigla}
+                        {formatQuantity(p.quantidadeTotal)}
                       </td>
                     </tr>
                   ))}
@@ -761,10 +761,10 @@ export function AnalyticsPage() {
                           </p>
                         </td>
                         <td className="px-4 py-2.5 text-right text-stone-600">
-                          {formatQuantity(row.qtdMesA)} {row.unidadeSigla}
+                          {formatQuantity(row.qtdMesA)}
                         </td>
                         <td className="px-4 py-2.5 text-right font-semibold text-stone-900">
-                          {formatQuantity(row.qtdMesB)} {row.unidadeSigla}
+                          {formatQuantity(row.qtdMesB)}
                         </td>
                         <td className="px-4 py-2.5 text-right">
                           <span
@@ -777,7 +777,7 @@ export function AnalyticsPage() {
                             }`}
                           >
                             {row.diferenca > 0 ? '+' : ''}
-                            {formatQuantity(row.diferenca)} {row.unidadeSigla}
+                            {formatQuantity(row.diferenca)}
                             {row.variacaoPercentual !== null && (
                               <span className="ml-0.5 font-normal opacity-80">
                                 ({row.variacaoPercentual > 0 ? '+' : ''}

@@ -88,10 +88,6 @@ export function CatalogPage() {
     () => new Map((catalog?.categorias ?? []).map((c) => [c.id, c])),
     [catalog]
   );
-  const unitMap = useMemo(
-    () => new Map((catalog?.unidades ?? []).map((u) => [u.id, u])),
-    [catalog]
-  );
 
   const filteredProducts = useMemo(() => {
     const q = normalizeText(search);
@@ -101,6 +97,7 @@ export function CatalogPage() {
       return (
         normalizeText(p.nome).includes(q) ||
         normalizeText(p.apresentacao ?? '').includes(q) ||
+        normalizeText(p.subgrupo ?? '').includes(q) ||
         normalizeText(catName).includes(q)
       );
     });
@@ -116,7 +113,11 @@ export function CatalogPage() {
     setProdNome('');
     setProdApresentacao('');
     setProdCategoriaId(catalog?.categorias[0]?.id ?? '');
-    setProdUnidadeId(catalog?.unidades[0]?.id ?? '');
+    setProdUnidadeId(
+      catalog?.unidades.find((u) => u.codigo === 'unidade')?.id ??
+        catalog?.unidades[0]?.id ??
+        ''
+    );
     setProdDescricao('');
     setProdSubgrupo('');
     setProdOrdem(String((catalog?.produtos.length ?? 0) * 10 + 10));
@@ -391,8 +392,7 @@ export function CatalogPage() {
                     </div>
                     <p className="mt-0.5 text-xs text-stone-500">
                       {catMap.get(p.categoriaId)?.nome}
-                      {p.subgrupo ? ` › ${p.subgrupo}` : ''} • Unidade padrão:{' '}
-                      {unitMap.get(p.unidadePadraoId)?.sigla}
+                      {p.subgrupo ? ` › ${p.subgrupo}` : ''}
                       {p.ordem ? ` • ordem ${p.ordem}` : ''}
                       {p.descricao ? ` • ${p.descricao}` : ''}
                     </p>
@@ -553,41 +553,22 @@ export function CatalogPage() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="mb-1 block text-sm font-medium text-stone-700">
-                Categoria *
-              </label>
-              <select
-                required
-                value={prodCategoriaId}
-                onChange={(e) => setProdCategoriaId(e.target.value)}
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm focus:border-brand-600 focus:outline-none"
-              >
-                {catalog?.categorias.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.nome}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-stone-700">
-                Unidade padrão *
-              </label>
-              <select
-                required
-                value={prodUnidadeId}
-                onChange={(e) => setProdUnidadeId(e.target.value)}
-                className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm focus:border-brand-600 focus:outline-none"
-              >
-                {catalog?.unidades.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.nome} ({u.sigla})
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-stone-700">
+              Categoria *
+            </label>
+            <select
+              required
+              value={prodCategoriaId}
+              onChange={(e) => setProdCategoriaId(e.target.value)}
+              className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm focus:border-brand-600 focus:outline-none"
+            >
+              {catalog?.categorias.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nome}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="grid grid-cols-[1fr_100px] gap-3">

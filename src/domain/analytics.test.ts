@@ -178,8 +178,8 @@ describe('formatSingleRequestForWhatsApp', () => {
     expect(text).toContain('Responsável: Pessoa 1');
     expect(text).toContain('Categoria: Estivas');
     expect(text).toContain('ESTIVAS');
-    expect(text).toContain('- Arroz branco (Pacote 5kg): 2 pct');
-    expect(text).toContain('- Pimenta biquinho: 1 un (novo) — pote pequeno');
+    expect(text).toContain('- Arroz branco (Pacote 5kg): 2');
+    expect(text).toContain('- Pimenta biquinho: 1 (novo) — pote pequeno');
     expect(text).toContain('Obs.: Urgente');
   });
 });

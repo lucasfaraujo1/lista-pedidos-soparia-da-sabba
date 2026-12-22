@@ -247,7 +247,7 @@ export function RequestDetailModal({
                   </div>
                 </div>
 
-                <div className="mt-2.5 grid gap-2 sm:grid-cols-[110px_130px_1fr]">
+                <div className="mt-2.5 grid gap-2 sm:grid-cols-[110px_1fr]">
                   <input
                     type="text"
                     inputMode="decimal"
@@ -261,27 +261,9 @@ export function RequestDetailModal({
                         )
                       )
                     }
+                    aria-label="Quantidade"
                     className="rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm font-semibold focus:border-brand-600 focus:outline-none"
                   />
-                  <select
-                    value={item.unidadeId}
-                    onChange={(e) =>
-                      setItems((prev) =>
-                        prev.map((i) =>
-                          i.id === item.id
-                            ? { ...i, unidadeId: e.target.value }
-                            : i
-                        )
-                      )
-                    }
-                    className="rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-sm focus:border-brand-600 focus:outline-none"
-                  >
-                    {catalog.unidades.map((u) => (
-                      <option key={u.id} value={u.id}>
-                        {u.sigla} ({u.nome})
-                      </option>
-                    ))}
-                  </select>
                   <input
                     type="text"
                     value={item.observacao}

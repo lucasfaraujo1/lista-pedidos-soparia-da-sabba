@@ -8,7 +8,7 @@ import type {
   UnidadeMedida,
 } from '@/types/domain';
 
-const STORAGE_KEY = 'compras_restaurante_demo_v3';
+const STORAGE_KEY = 'compras_restaurante_demo_v4';
 
 export interface DemoDatabase extends CatalogSnapshot {
   solicitacoes: Solicitacao[];
@@ -40,13 +40,16 @@ export function createInitialDemoDatabase(): DemoDatabase {
   ];
 
   const categorias: Categoria[] = [
-    { id: 'c-estivas', nome: 'Estivas', descricao: 'Arroz, feijão, óleos, enlatados e secos.', ativo: true, ordem: 1 },
-    { id: 'c-salao', nome: 'Salão', descricao: 'Descartáveis, guardanapos e itens de salão.', ativo: true, ordem: 2 },
-    { id: 'c-deposito', nome: 'Depósito', descricao: 'Produtos e materiais que faltam no depósito.', ativo: true, ordem: 3 },
-    { id: 'c-chapa-sanduiches', nome: 'Chapa e Sanduíches', descricao: 'Pães, queijos, frios, carnes da chapa e molhos.', ativo: true, ordem: 4 },
-    { id: 'c-feira', nome: 'Feira', descricao: 'Hortifruti frescos.', ativo: true, ordem: 5 },
-    { id: 'c-carnes', nome: 'Carnes', descricao: 'Carnes bovinas, frango e proteínas.', ativo: true, ordem: 6 },
-    { id: 'c-cozinha', nome: 'Cozinha', descricao: 'Materiais e produtos utilizados na cozinha.', ativo: true, ordem: 7 },
+    { id: 'c-estivas', nome: 'Estivas', descricao: 'Arroz, feijão, óleos, farinhas, enlatados e secos.', ativo: true, ordem: 1 },
+    { id: 'c-salao', nome: 'Salão', descricao: 'Descartáveis, guardanapos, copos e materiais de atendimento.', ativo: true, ordem: 2 },
+    { id: 'c-bebidas', nome: 'Bebidas', descricao: 'Águas, refrigerantes e cervejas.', ativo: true, ordem: 3 },
+    { id: 'c-pasteis', nome: 'Pastéis', descricao: 'Pastéis para reposição.', ativo: true, ordem: 4 },
+    { id: 'c-sobremesas', nome: 'Sobremesas', descricao: 'Sobremesas para reposição.', ativo: true, ordem: 5 },
+    { id: 'c-deposito', nome: 'Depósito', descricao: 'Produtos de limpeza e reposição geral do depósito.', ativo: true, ordem: 6 },
+    { id: 'c-chapa-sanduiches', nome: 'Chapa e Sanduíches', descricao: 'Frios, pães e massa de pizza.', ativo: true, ordem: 7 },
+    { id: 'c-feira', nome: 'Feira', descricao: 'Hortifruti frescos.', ativo: true, ordem: 8 },
+    { id: 'c-carnes', nome: 'Carnes', descricao: 'Carnes bovinas, frango e proteínas.', ativo: true, ordem: 9 },
+    { id: 'c-cozinha', nome: 'Cozinha', descricao: 'Materiais e produtos utilizados na cozinha.', ativo: true, ordem: 10 },
   ];
 
   const responsaveis: Responsavel[] = [
@@ -55,7 +58,7 @@ export function createInitialDemoDatabase(): DemoDatabase {
       nome: 'Estivas • Salão • Depósito',
       ativo: true,
       ordem: 1,
-      categoriaIds: ['c-estivas', 'c-salao', 'c-deposito'],
+      categoriaIds: ['c-estivas', 'c-salao', 'c-bebidas', 'c-pasteis', 'c-sobremesas', 'c-deposito'],
     },
     {
       id: 'r-2',
@@ -74,35 +77,71 @@ export function createInitialDemoDatabase(): DemoDatabase {
   ];
 
   const produtos: Produto[] = [
-    { id: 'p-tomate', nome: 'Tomate', apresentacao: null, categoriaId: 'c-feira', unidadePadraoId: 'u-kg', descricao: 'Tomate salada fresco', subgrupo: null, ordem: 10, ativo: true },
-    { id: 'p-cebola', nome: 'Cebola', apresentacao: null, categoriaId: 'c-feira', unidadePadraoId: 'u-kg', descricao: 'Cebola branca', subgrupo: null, ordem: 20, ativo: true },
-    { id: 'p-batata', nome: 'Batata inglesa', apresentacao: null, categoriaId: 'c-feira', unidadePadraoId: 'u-kg', descricao: 'Lavada', subgrupo: null, ordem: 30, ativo: true },
-    { id: 'p-alface', nome: 'Alface americana', apresentacao: null, categoriaId: 'c-feira', unidadePadraoId: 'u-un', descricao: 'Cabeça', subgrupo: null, ordem: 40, ativo: true },
-    { id: 'p-cheiro', nome: 'Cheiro-verde', apresentacao: null, categoriaId: 'c-feira', unidadePadraoId: 'u-un', descricao: 'Maço', subgrupo: null, ordem: 50, ativo: true },
-    { id: 'p-carne-bov', nome: 'Carne bovina', apresentacao: 'Acém', categoriaId: 'c-carnes', unidadePadraoId: 'u-kg', descricao: 'Para sopas e cozidos', subgrupo: null, ordem: 10, ativo: true },
-    { id: 'p-frango', nome: 'Peito de frango', apresentacao: null, categoriaId: 'c-carnes', unidadePadraoId: 'u-kg', descricao: 'Sem osso', subgrupo: null, ordem: 20, ativo: true },
+    // Bebidas — Águas
+    { id: 'p-agua-min-350', nome: 'Água Mineral 350ml', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Águas', ordem: 10, ativo: true },
+    { id: 'p-agua-min-500', nome: 'Água Mineral 500ml', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Águas', ordem: 20, ativo: true },
+    { id: 'p-agua-min-600', nome: 'Água Mineral 600ml', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Águas', ordem: 30, ativo: true },
+    { id: 'p-agua-gas-350', nome: 'Água com Gás 350ml', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Águas', ordem: 40, ativo: true },
+    { id: 'p-agua-gas-500', nome: 'Água com Gás 500ml', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Águas', ordem: 50, ativo: true },
+    { id: 'p-agua-gas-600', nome: 'Água com Gás 600ml', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Águas', ordem: 60, ativo: true },
+    { id: 'p-agua-tonica-350', nome: 'Água Tônica 350ml', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Águas', ordem: 70, ativo: true },
+    { id: 'p-agua-saborizada', nome: 'Água Saborizada', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Águas', ordem: 80, ativo: true },
 
-    // Chapa e Sanduíches — lista única, ordenada por itens relacionados
-    { id: 'p-pao', nome: 'Pão de hambúrguer', apresentacao: 'Brioche', categoriaId: 'c-chapa-sanduiches', unidadePadraoId: 'u-pct', descricao: 'Pct c/ 12 un', subgrupo: 'Pães', ordem: 10, ativo: true },
-    { id: 'p-pao-forma', nome: 'Pão de forma', apresentacao: null, categoriaId: 'c-chapa-sanduiches', unidadePadraoId: 'u-pct', descricao: 'Tradicional', subgrupo: 'Pães', ordem: 20, ativo: true },
-    { id: 'p-mussarela', nome: 'Queijo mussarela', apresentacao: 'Fatiado 1kg', categoriaId: 'c-chapa-sanduiches', unidadePadraoId: 'u-pct', descricao: null, subgrupo: 'Queijos e Frios', ordem: 30, ativo: true },
-    { id: 'p-cheddar', nome: 'Queijo cheddar', apresentacao: 'Fatiado 1kg', categoriaId: 'c-chapa-sanduiches', unidadePadraoId: 'u-pct', descricao: null, subgrupo: 'Queijos e Frios', ordem: 40, ativo: true },
-    { id: 'p-presunto', nome: 'Presunto', apresentacao: 'Fatiado 1kg', categoriaId: 'c-chapa-sanduiches', unidadePadraoId: 'u-pct', descricao: null, subgrupo: 'Queijos e Frios', ordem: 50, ativo: true },
-    { id: 'p-hamb', nome: 'Carne de hambúrguer', apresentacao: 'Blend 150g', categoriaId: 'c-chapa-sanduiches', unidadePadraoId: 'u-un', descricao: 'Porcionada', subgrupo: 'Carnes e Chapa', ordem: 60, ativo: true },
-    { id: 'p-bacon', nome: 'Bacon fatiado', apresentacao: 'Pacote 1kg', categoriaId: 'c-chapa-sanduiches', unidadePadraoId: 'u-pct', descricao: null, subgrupo: 'Carnes e Chapa', ordem: 70, ativo: true },
-    { id: 'p-maionese', nome: 'Maionese', apresentacao: 'Balde 3kg', categoriaId: 'c-chapa-sanduiches', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Molhos', ordem: 80, ativo: true },
+    // Bebidas — Refrigerantes 350ml
+    { id: 'p-coca-350', nome: 'Coca-Cola 350ml', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Refrigerantes 350ml', ordem: 90, ativo: true },
+    { id: 'p-coca-zero-350', nome: 'Coca-Cola Zero 350ml', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Refrigerantes 350ml', ordem: 100, ativo: true },
+    { id: 'p-guarana-350', nome: 'Guaraná Antarctica 350ml', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Refrigerantes 350ml', ordem: 110, ativo: true },
+    { id: 'p-guarana-zero-350', nome: 'Guaraná Antarctica Zero 350ml', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Refrigerantes 350ml', ordem: 120, ativo: true },
+    { id: 'p-bare-350', nome: 'Baré 350ml', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Refrigerantes 350ml', ordem: 130, ativo: true },
+    { id: 'p-tuchaua-350', nome: 'Tuchaua 350ml', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Refrigerantes 350ml', ordem: 140, ativo: true },
+    { id: 'p-fanta-laranja-350', nome: 'Fanta Laranja 350ml', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Refrigerantes 350ml', ordem: 150, ativo: true },
+    { id: 'p-fanta-uva-350', nome: 'Fanta Uva 350ml', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Refrigerantes 350ml', ordem: 160, ativo: true },
+    { id: 'p-pepsi-350', nome: 'Pepsi 350ml', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Refrigerantes 350ml', ordem: 170, ativo: true },
+    { id: 'p-soda-350', nome: 'Soda 350ml', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Refrigerantes 350ml', ordem: 180, ativo: true },
+    { id: 'p-sprite-350', nome: 'Sprite 350ml', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Refrigerantes 350ml', ordem: 190, ativo: true },
+    { id: 'p-sprite-zero-350', nome: 'Sprite Zero 350ml', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Refrigerantes 350ml', ordem: 200, ativo: true },
+    { id: 'p-schweppes-citrus', nome: 'Schweppes Citrus', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Refrigerantes 350ml', ordem: 210, ativo: true },
 
-    { id: 'p-arroz', nome: 'Arroz branco', apresentacao: 'Pacote 5kg', categoriaId: 'c-estivas', unidadePadraoId: 'u-pct', descricao: 'Tipo 1', subgrupo: null, ordem: 10, ativo: true },
-    { id: 'p-feijao', nome: 'Feijão carioca', apresentacao: 'Pacote 1kg', categoriaId: 'c-estivas', unidadePadraoId: 'u-pct', descricao: null, subgrupo: null, ordem: 20, ativo: true },
-    { id: 'p-oleo', nome: 'Óleo de soja', apresentacao: null, categoriaId: 'c-estivas', unidadePadraoId: 'u-l', descricao: null, subgrupo: null, ordem: 30, ativo: true },
-    { id: 'p-molho-lata', nome: 'Molho de tomate', apresentacao: 'Lata 340g', categoriaId: 'c-estivas', unidadePadraoId: 'u-un', descricao: null, subgrupo: null, ordem: 40, ativo: true },
-    { id: 'p-molho-sache', nome: 'Molho de tomate', apresentacao: 'Sachê 2kg', categoriaId: 'c-estivas', unidadePadraoId: 'u-pct', descricao: null, subgrupo: null, ordem: 50, ativo: true },
-    { id: 'p-sal', nome: 'Sal refinado', apresentacao: 'Pacote 1kg', categoriaId: 'c-cozinha', unidadePadraoId: 'u-pct', descricao: null, subgrupo: null, ordem: 10, ativo: true },
-    { id: 'p-papel-toalha', nome: 'Papel toalha', apresentacao: 'Fardo c/ 12', categoriaId: 'c-cozinha', unidadePadraoId: 'u-fd', descricao: null, subgrupo: null, ordem: 20, ativo: true },
-    { id: 'p-guardanapo', nome: 'Guardanapo de papel', apresentacao: 'Caixa c/ 30 pct', categoriaId: 'c-salao', unidadePadraoId: 'u-cx', descricao: null, subgrupo: null, ordem: 10, ativo: true },
-    { id: 'p-copo', nome: 'Copo descartável 300ml', apresentacao: 'Pacote c/ 100', categoriaId: 'c-salao', unidadePadraoId: 'u-pct', descricao: null, subgrupo: null, ordem: 20, ativo: true },
-    { id: 'p-detergente', nome: 'Detergente neutro', apresentacao: 'Frasco 500ml', categoriaId: 'c-deposito', unidadePadraoId: 'u-un', descricao: null, subgrupo: null, ordem: 10, ativo: true },
-    { id: 'p-saco-lixo', nome: 'Saco de lixo 100L', apresentacao: 'Pacote c/ 25', categoriaId: 'c-deposito', unidadePadraoId: 'u-pct', descricao: 'Reforçado', subgrupo: null, ordem: 20, ativo: true },
+    // Bebidas — KS e Combo
+    { id: 'p-coca-ks', nome: 'Coca-Cola KS', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'KS e Combo', ordem: 220, ativo: true },
+    { id: 'p-coca-combo', nome: 'Coca-Cola Combo', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'KS e Combo', ordem: 230, ativo: true },
+    { id: 'p-guarana-combo', nome: 'Guaraná Antarctica Combo', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'KS e Combo', ordem: 240, ativo: true },
+
+    // Bebidas — Garrafas 1L a 2L
+    { id: 'p-coca-1l', nome: 'Coca-Cola 1L', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Garrafas 1L a 2L', ordem: 250, ativo: true },
+    { id: 'p-coca-15l', nome: 'Coca-Cola 1,5L', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Garrafas 1L a 2L', ordem: 260, ativo: true },
+    { id: 'p-coca-zero-15l', nome: 'Coca-Cola Zero 1,5L', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Garrafas 1L a 2L', ordem: 270, ativo: true },
+    { id: 'p-bare-1l', nome: 'Baré 1L', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Garrafas 1L a 2L', ordem: 280, ativo: true },
+    { id: 'p-bare-2l', nome: 'Baré 2L', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Garrafas 1L a 2L', ordem: 290, ativo: true },
+    { id: 'p-guarana-1l', nome: 'Guaraná Antarctica 1L', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Garrafas 1L a 2L', ordem: 300, ativo: true },
+    { id: 'p-guarana-2l', nome: 'Guaraná Antarctica 2L', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Garrafas 1L a 2L', ordem: 310, ativo: true },
+    { id: 'p-pepsi-1l', nome: 'Pepsi 1L', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Garrafas 1L a 2L', ordem: 320, ativo: true },
+    { id: 'p-pepsi-2l', nome: 'Pepsi 2L', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Garrafas 1L a 2L', ordem: 330, ativo: true },
+
+    // Bebidas — Cervejas
+    { id: 'p-cerveja', nome: 'Cerveja', apresentacao: null, categoriaId: 'c-bebidas', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Cervejas', ordem: 340, ativo: true },
+
+    // Pastéis
+    { id: 'p-pastel-camarao', nome: 'Pastel de Camarão', apresentacao: null, categoriaId: 'c-pasteis', unidadePadraoId: 'u-un', descricao: null, subgrupo: null, ordem: 10, ativo: true },
+    { id: 'p-pastel-banana-queijo', nome: 'Pastel de Banana e Queijo', apresentacao: null, categoriaId: 'c-pasteis', unidadePadraoId: 'u-un', descricao: null, subgrupo: null, ordem: 20, ativo: true },
+    { id: 'p-pastel-famoso', nome: 'Pastel Famoso', apresentacao: null, categoriaId: 'c-pasteis', unidadePadraoId: 'u-un', descricao: null, subgrupo: null, ordem: 30, ativo: true },
+    { id: 'p-pastel-queijo', nome: 'Pastel de Queijo', apresentacao: null, categoriaId: 'c-pasteis', unidadePadraoId: 'u-un', descricao: null, subgrupo: null, ordem: 40, ativo: true },
+    { id: 'p-pastel-baby', nome: 'Pastel Baby', apresentacao: null, categoriaId: 'c-pasteis', unidadePadraoId: 'u-un', descricao: null, subgrupo: null, ordem: 50, ativo: true },
+
+    // Sobremesas
+    { id: 'p-cupuacu-ovomaltine', nome: 'Cupuaçu com Ovomaltine', apresentacao: null, categoriaId: 'c-sobremesas', unidadePadraoId: 'u-un', descricao: null, subgrupo: null, ordem: 10, ativo: true },
+    { id: 'p-pudim', nome: 'Pudim', apresentacao: null, categoriaId: 'c-sobremesas', unidadePadraoId: 'u-un', descricao: null, subgrupo: null, ordem: 20, ativo: true },
+    { id: 'p-torta-banana', nome: 'Torta de Banana', apresentacao: null, categoriaId: 'c-sobremesas', unidadePadraoId: 'u-un', descricao: null, subgrupo: null, ordem: 30, ativo: true },
+
+    // Chapa e Sanduíches — Frios
+    { id: 'p-queijo-fatiado', nome: 'Queijo Fatiado', apresentacao: null, categoriaId: 'c-chapa-sanduiches', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Frios', ordem: 10, ativo: true },
+    { id: 'p-queijo-pedaco', nome: 'Queijo Pedaço', apresentacao: null, categoriaId: 'c-chapa-sanduiches', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Frios', ordem: 20, ativo: true },
+    { id: 'p-presunto-fatiado', nome: 'Presunto Fatiado', apresentacao: null, categoriaId: 'c-chapa-sanduiches', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Frios', ordem: 30, ativo: true },
+    { id: 'p-presunto-pedaco', nome: 'Presunto Pedaço', apresentacao: null, categoriaId: 'c-chapa-sanduiches', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Frios', ordem: 40, ativo: true },
+    { id: 'p-catupiry', nome: 'Catupiry', apresentacao: null, categoriaId: 'c-chapa-sanduiches', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Frios', ordem: 50, ativo: true },
+    { id: 'p-pao-brioche', nome: 'Pão Brioche', apresentacao: null, categoriaId: 'c-chapa-sanduiches', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Frios', ordem: 60, ativo: true },
+    { id: 'p-pao-forma', nome: 'Pão de Forma', apresentacao: null, categoriaId: 'c-chapa-sanduiches', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Frios', ordem: 70, ativo: true },
+    { id: 'p-massa-pizza', nome: 'Massa de Pizza', apresentacao: null, categoriaId: 'c-chapa-sanduiches', unidadePadraoId: 'u-un', descricao: null, subgrupo: 'Frios', ordem: 80, ativo: true },
   ];
 
   const solicitacoes: Solicitacao[] = [

@@ -34,90 +34,9 @@ import { fetchCatalog } from '@/services/catalogService';
 import { submitPublicRequest } from '@/services/requestService';
 import { useRequestDraft } from '@/hooks/useRequestDraft';
 import { useShare } from '@/hooks/useShare';
-import type { CatalogSnapshot, DraftItem, UnidadeMedida } from '@/types/domain';
+import type { CatalogSnapshot, DraftItem } from '@/types/domain';
 
 type Step = 'responsavel' | 'categoria' | 'itens';
-
-// 4 unidades principais exibidas como botões rápidos de um toque
-const PRIMARY_UNIT_CODES = ['kg', 'pacote', 'caixa', 'unidade'];
-
-function UnitQuickSelector({
-  unidades,
-  selectedId,
-  onChange,
-}: {
-  unidades: UnidadeMedida[];
-  selectedId: string;
-  onChange: (id: string) => void;
-}) {
-  const primaryUnits = PRIMARY_UNIT_CODES.map((code) =>
-    unidades.find((u) => u.codigo === code)
-  ).filter((u): u is UnidadeMedida => Boolean(u));
-
-  const extraUnits = unidades.filter(
-    (u) => !PRIMARY_UNIT_CODES.includes(u.codigo)
-  );
-  const selectedIsExtra = extraUnits.some((u) => u.id === selectedId);
-
-  return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      {primaryUnits.map((u) => {
-        const active = u.id === selectedId;
-        const label =
-          u.codigo === 'unidade'
-            ? 'un'
-            : u.codigo === 'pacote'
-            ? 'pct'
-            : u.codigo === 'caixa'
-            ? 'cx'
-            : u.sigla;
-        return (
-          <button
-            key={u.id}
-            type="button"
-            onClick={() => onChange(u.id)}
-            className={`rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
-              active
-                ? 'border-brand-700 bg-brand-700 text-white'
-                : 'border-stone-300 bg-white text-stone-700 hover:border-brand-400'
-            }`}
-            title={u.nome}
-          >
-            {label}
-          </button>
-        );
-      })}
-
-      {extraUnits.length > 0 && (
-        <select
-          value={selectedIsExtra ? selectedId : ''}
-          onChange={(e) => {
-            if (e.target.value) onChange(e.target.value);
-          }}
-          aria-label="Outras unidades"
-          className={`rounded-lg border px-2 py-1.5 text-xs font-semibold focus:border-brand-600 focus:outline-none ${
-            selectedIsExtra
-              ? 'border-brand-700 bg-brand-700 text-white'
-              : 'border-stone-300 bg-white text-stone-600'
-          }`}
-        >
-          <option value="" className="bg-white text-stone-700">
-            Mais...
-          </option>
-          {extraUnits.map((u) => (
-            <option
-              key={u.id}
-              value={u.id}
-              className="bg-white text-stone-900"
-            >
-              {u.nome} ({u.sigla})
-            </option>
-          ))}
-        </select>
-      )}
-    </div>
-  );
-}
 
 export function RequestPage() {
   const navigate = useNavigate();
@@ -151,7 +70,6 @@ export function RequestPage() {
   const [tempOpen, setTempOpen] = useState(false);
   const [tempNome, setTempNome] = useState('');
   const [tempQtdRaw, setTempQtdRaw] = useState('1');
-  const [tempUnidadeId, setTempUnidadeId] = useState('');
   const [tempObs, setTempObs] = useState('');
   const [tempError, setTempError] = useState<string | null>(null);
 
@@ -166,7 +84,6 @@ export function RequestPage() {
     fetchCatalog()
       .then((data) => {
         setCatalog(data);
-        setTempUnidadeId(data.unidades[0]?.id ?? '');
         setLoadError(null);
       })
       .catch((err) => {
@@ -196,6 +113,15 @@ export function RequestPage() {
     () => availableCategorias.find((c) => c.id === draft.categoriaId) ?? null,
     [availableCategorias, draft.categoriaId]
   );
+
+  const defaultUnitId = useMemo(() => {
+    if (!catalog) return '';
+    return (
+      catalog.unidades.find((u) => u.codigo === 'unidade')?.id ??
+      catalog.unidades[0]?.id ??
+      ''
+    );
+  }, [catalog]);
 
   const unitMap = useMemo(
     () => new Map((catalog?.unidades ?? []).map((u) => [u.id, u])),
@@ -239,7 +165,28 @@ export function RequestPage() {
         normalizeText(catName).includes(q)
       );
     });
-    return [...filtered].sort((a, b) => {
+    const sorted = [...filtered].sort((a, b) => {
+      const ordA = a.ordem ?? 0;
+      const ordB = b.ordem ?? 0;
+      if (ordA !== ordB) return ordA - ordB;
+      return a.nome.localeCompare(b.nome, 'pt-BR');
+    });
+
+    // Mantém produtos do mesmo subgrupo sempre juntos, preservando a ordem da primeira ocorrência
+    const groupOrder = new Map<string, number>();
+    let nextIdx = 0;
+    for (const p of sorted) {
+      const key = p.subgrupo?.trim() || '__sem_subgrupo__';
+      if (!groupOrder.has(key)) {
+        groupOrder.set(key, nextIdx++);
+      }
+    }
+    return sorted.sort((a, b) => {
+      const keyA = a.subgrupo?.trim() || '__sem_subgrupo__';
+      const keyB = b.subgrupo?.trim() || '__sem_subgrupo__';
+      const gA = groupOrder.get(keyA) ?? 0;
+      const gB = groupOrder.get(keyB) ?? 0;
+      if (gA !== gB) return gA - gB;
       const ordA = a.ordem ?? 0;
       const ordB = b.ordem ?? 0;
       if (ordA !== ordB) return ordA - ordB;
@@ -294,9 +241,9 @@ export function RequestPage() {
       setTempError('Informe uma quantidade válida maior que zero.');
       return;
     }
-    const unitId = tempUnidadeId || catalog?.unidades[0]?.id || '';
+    const unitId = defaultUnitId;
     if (!unitId) {
-      setTempError('Selecione uma unidade.');
+      setTempError('Unidade padrão não encontrada.');
       return;
     }
 
@@ -581,7 +528,9 @@ export function RequestPage() {
                             {cat.nome}
                           </p>
                           <p className="mt-0.5 text-xs text-stone-500">
-                            {count} opção(ões) pronta(s) para marcar
+                            {count > 0
+                              ? `${count} opção(ões) pronta(s) para marcar`
+                              : 'Adicione os itens que precisar'}
                             {cat.descricao ? ` • ${cat.descricao}` : ''}
                           </p>
                         </div>
@@ -611,7 +560,7 @@ export function RequestPage() {
                       Marque o que está faltando
                     </h2>
                     <p className="mt-0.5 text-sm text-stone-500">
-                      Toque no produto, escolha a quantidade e a unidade.
+                      Toque no produto e informe a quantidade.
                     </p>
                   </div>
                   {draft.itens.length > 0 && (
@@ -649,9 +598,6 @@ export function RequestPage() {
                   {visibleCatalogProducts.map((prod, idx) => {
                     const selected = selectedByProdutoId.get(prod.id);
                     const isChecked = Boolean(selected);
-                    const unit = unitMap.get(
-                      selected?.unidadeId ?? prod.unidadePadraoId
-                    );
                     const isOtherCat = prod.categoriaId !== draft.categoriaId;
                     const currentGroup = prod.subgrupo?.trim() || null;
                     const prevGroup =
@@ -688,9 +634,7 @@ export function RequestPage() {
                               apresentacaoItem: prod.apresentacao,
                               categoriaId: prod.categoriaId,
                               unidadeId:
-                                prod.unidadePadraoId ||
-                                catalog.unidades[0]?.id ||
-                                '',
+                                prod.unidadePadraoId || defaultUnitId,
                               quantidade: 1,
                               ehTemporario: false,
                               observacao: null,
@@ -715,26 +659,31 @@ export function RequestPage() {
                                   prod.apresentacao
                                 )}
                               </p>
-                              <p className="truncate text-xs text-stone-500">
-                                {isOtherCat &&
-                                  `${catMap.get(prod.categoriaId)?.nome} • `}
-                                {prod.descricao ?? `Padrão: ${unit?.sigla ?? 'un'}`}
-                              </p>
+                              {(isOtherCat || prod.descricao) && (
+                                <p className="truncate text-xs text-stone-500">
+                                  {isOtherCat &&
+                                    catMap.get(prod.categoriaId)?.nome}
+                                  {isOtherCat && prod.descricao ? ' • ' : ''}
+                                  {prod.descricao}
+                                </p>
+                              )}
                             </div>
                           </div>
 
                           {isChecked && selected && (
-                            <span className="shrink-0 rounded-lg bg-brand-700 px-2 py-0.5 text-xs font-bold text-white">
-                              {formatQuantity(selected.quantidade)}{' '}
-                              {unit?.sigla ?? 'un'}
+                            <span className="shrink-0 rounded-lg bg-brand-700 px-2.5 py-0.5 text-xs font-bold text-white">
+                              Qtd: {formatQuantity(selected.quantidade)}
                             </span>
                           )}
                         </button>
 
-                        {/* Controles inline de quantidade + botões de unidade */}
+                        {/* Controles inline de quantidade */}
                         {isChecked && selected && (
                           <div className="space-y-3 border-t border-brand-200/70 px-3.5 pt-3 pb-3.5">
-                            <div className="flex flex-wrap items-center justify-between gap-2.5">
+                            <div className="flex items-center gap-2.5">
+                              <span className="text-xs font-semibold text-stone-600">
+                                Quantidade:
+                              </span>
                               <div className="inline-flex items-center gap-1 rounded-xl border border-stone-300 bg-white p-1">
                                 <button
                                   type="button"
@@ -787,14 +736,6 @@ export function RequestPage() {
                                   <Plus className="h-4 w-4" />
                                 </button>
                               </div>
-
-                              <UnitQuickSelector
-                                unidades={catalog.unidades}
-                                selectedId={selected.unidadeId}
-                                onChange={(unidadeId) =>
-                                  updateItem(selected.localId, { unidadeId })
-                                }
-                              />
                             </div>
 
                             <input
@@ -858,7 +799,10 @@ export function RequestPage() {
                           </button>
                         </div>
 
-                        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                        <div className="mt-2.5 flex items-center gap-2.5">
+                          <span className="text-xs font-semibold text-stone-600">
+                            Quantidade:
+                          </span>
                           <div className="inline-flex items-center gap-1 rounded-xl border border-stone-300 bg-white p-1">
                             <button
                               type="button"
@@ -892,14 +836,6 @@ export function RequestPage() {
                               <Plus className="h-3.5 w-3.5" />
                             </button>
                           </div>
-
-                          <UnitQuickSelector
-                            unidades={catalog.unidades}
-                            selectedId={item.unidadeId}
-                            onChange={(unidadeId) =>
-                              updateItem(item.localId, { unidadeId })
-                            }
-                          />
                         </div>
                       </div>
                     ))}
@@ -987,19 +923,17 @@ export function RequestPage() {
                       </div>
                     )}
 
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <label className="text-xs font-semibold text-stone-600">
+                        Quantidade:
+                      </label>
                       <input
                         type="text"
                         inputMode="decimal"
                         value={tempQtdRaw}
                         onChange={(e) => setTempQtdRaw(e.target.value)}
                         placeholder="Qtd"
-                        className="w-20 rounded-xl border border-stone-300 px-3 py-2 text-sm font-bold focus:border-brand-600 focus:outline-none"
-                      />
-                      <UnitQuickSelector
-                        unidades={catalog.unidades}
-                        selectedId={tempUnidadeId}
-                        onChange={setTempUnidadeId}
+                        className="w-24 rounded-xl border border-stone-300 px-3 py-2 text-sm font-bold focus:border-brand-600 focus:outline-none"
                       />
                     </div>
 

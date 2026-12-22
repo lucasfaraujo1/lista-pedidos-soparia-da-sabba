@@ -45,16 +45,13 @@ export function formatShoppingListForWhatsApp(
         item.nomeItem,
         item.apresentacaoItem
       );
-      const qtyText = `${formatQuantity(item.quantidadeTotal)} ${item.unidadeSigla}`;
+      const qtyText = formatQuantity(item.quantidadeTotal);
       const suffix = item.ehTemporario ? ' (novo)' : '';
       lines.push(`- ${displayName}: ${qtyText}${suffix}`);
 
       if (incluirOrigens && item.origens.length > 0) {
         const resumo = item.origens
-          .map(
-            (o) =>
-              `${o.responsavelNome}: ${formatQuantity(o.quantidade)} ${o.unidadeSigla}`
-          )
+          .map((o) => `${o.responsavelNome}: ${formatQuantity(o.quantidade)}`)
           .join(' + ');
         lines.push(`  (${resumo})`);
       }
@@ -74,7 +71,7 @@ export interface SingleRequestWhatsAppInput {
     nomeItem: string;
     apresentacaoItem?: string | null;
     quantidade: number;
-    unidadeSigla: string;
+    unidadeSigla?: string;
     ehTemporario?: boolean;
     observacao?: string | null;
   }>;
@@ -106,7 +103,7 @@ export function formatSingleRequestForWhatsApp(
       item.nomeItem,
       item.apresentacaoItem
     );
-    const qty = `${formatQuantity(item.quantidade)} ${item.unidadeSigla}`;
+    const qty = formatQuantity(item.quantidade);
     const novoTag = item.ehTemporario ? ' (novo)' : '';
     const obsTag = item.observacao?.trim() ? ` — ${item.observacao.trim()}` : '';
     lines.push(`- ${displayName}: ${qty}${novoTag}${obsTag}`);
